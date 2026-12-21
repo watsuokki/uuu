@@ -39,40 +39,90 @@ def close_db(exc):
 # ---------- Макет страницы (навигационные кнопки) ----------
 LAYOUT = """
 <!doctype html><html lang="ru"><head><meta charset="utf-8">
-<title>{{ title }}</title>
+<title>{{ title }} — АО «Каменскволокно»</title>
 <style>
- body{font-family:'Times New Roman',serif;margin:0;background:#eef2f6;color:#1a1a1a}
- header{background:#2c6fbb;color:#fff;padding:14px 20px;font-size:18px;font-weight:bold}
- nav{background:#dbe7f6;padding:8px 12px}
- nav a{display:inline-block;margin:2px 4px;padding:7px 14px;background:#fff;border:1px solid #2c6fbb;
-      border-radius:7px;color:#1a4f8a;text-decoration:none;font-size:14px}
- nav a:hover{background:#2c6fbb;color:#fff}
- main{padding:18px 22px}
- table{border-collapse:collapse;width:100%;background:#fff;margin-top:10px}
- th,td{border:1px solid #cfd8e3;padding:6px 8px;font-size:13px;text-align:left}
- th{background:#2c6fbb;color:#fff}
- tr:nth-child(even){background:#f3f7fc}
- .card{display:inline-block;width:200px;margin:8px;padding:14px;background:#fff;border:1px solid #cfd8e3;border-radius:10px;text-align:center}
- .card b{font-size:22px;color:#2c6fbb;display:block;margin-top:6px}
- .btn{padding:8px 14px;margin:3px;border:none;border-radius:7px;color:#fff;font-size:14px;cursor:pointer}
- .b-add{background:#2c6fbb}.b-ok{background:#3a8f4f}.b-del{background:#b03a2e}.b-cancel{background:#7f8c8d}
- input,select{padding:6px;margin:4px 0;width:280px;border:1px solid #9fb3c8;border-radius:5px;font-size:14px}
- label{display:block;font-size:13px;margin-top:8px}
- h2{color:#1a4f8a}
+:root{--navy:#0e2240;--navy2:#16305a;--accent:#3fbf8f;--accent2:#4a7dff;--red:#e05858;--text:#1c2433;--muted:#6b7789;--line:#e5e9f2;--bg:#f3f6fb}
+*{box-sizing:border-box}
+body{font-family:'Segoe UI',Arial,'Helvetica Neue',sans-serif;margin:0;background:var(--bg);color:var(--text)}
+.app{display:flex;min-height:100vh}
+.sidebar{width:240px;background:linear-gradient(180deg,var(--navy) 0%,var(--navy2) 100%);color:#fff;padding:22px 0;position:fixed;top:0;bottom:0;left:0;overflow:auto;box-shadow:2px 0 24px rgba(14,34,64,.25)}
+.brand{display:flex;align-items:center;gap:10px;padding:0 18px 20px;border-bottom:1px solid rgba(255,255,255,.12)}
+.logo{width:42px;height:42px;border-radius:11px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;color:#fff;box-shadow:0 4px 14px rgba(74,125,255,.4)}
+.brand-name{font-weight:700;font-size:14px;line-height:1.25}
+.brand-sub{font-size:11px;opacity:.75;font-weight:400}
+nav{margin-top:16px}
+nav a{display:flex;align-items:center;gap:12px;color:rgba(255,255,255,.82);text-decoration:none;padding:10px 18px;font-size:13.5px;transition:.2s;border-left:3px solid transparent}
+nav a:hover{background:rgba(255,255,255,.08);color:#fff;border-left-color:var(--accent)}
+nav a.active{background:rgba(255,255,255,.13);color:#fff;border-left-color:var(--accent)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none}
+main{flex:1;margin-left:240px;padding:26px 30px 40px}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+.crumb{color:var(--muted);font-size:12.5px}
+.topbar h1{font-size:22px;font-weight:700;margin:0;color:#12233d;letter-spacing:-.2px}
+.whoami{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 14px 6px 6px;box-shadow:0 2px 10px rgba(20,40,70,.06)}
+.avatar{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#4a7dff,#3fbf8f);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+.whoami span{font-size:13px;font-weight:600}
+.kpi-grid{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.kpi{flex:1 1 190px;background:#fff;border-radius:14px;padding:16px 18px;border:1px solid var(--line);box-shadow:0 3px 14px rgba(20,40,70,.06);position:relative;overflow:hidden}
+.kpi::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:var(--bar,#3a8f4f)}
+.kpi.k1{--bar:#4a7dff}.kpi.k2{--bar:#3fbf8f}.kpi.k3{--bar:#f2a93b}.kpi.k4{--bar:#e05858}
+.kpi .label{font-size:12.5px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.kpi .value{font-size:30px;font-weight:800;color:#12233d;margin:6px 0 2px;letter-spacing:-.5px}
+.kpi .unit{font-size:12px;color:var(--muted)}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 3px 14px rgba(20,40,70,.06);padding:22px;margin-bottom:20px}
+.card h2{margin:0 0 14px;font-size:16px;color:#12233d;font-weight:700;border-bottom:1px solid var(--line);padding-bottom:12px}
+.barrow{display:flex;align-items:center;gap:12px;margin:9px 0}
+.barrow .n{width:40px;text-align:right;font-size:12px;color:var(--muted);font-weight:700}
+.barrow .t{flex:1;height:22px;background:#eef1f8;border-radius:6px;overflow:hidden}
+.barrow .t i{display:block;height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));border-radius:6px}
+.barrow .v{width:74px;font-size:12.5px;color:#12233d;font-weight:700}
+table{border-collapse:separate;border-spacing:0;width:100%;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 3px 14px rgba(20,40,70,.05)}
+th,td{padding:11px 13px;font-size:13px;text-align:left;border-bottom:1px solid var(--line)}
+th{background:var(--navy);color:#fff;font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.4px}
+tr:last-child td{border-bottom:none}
+tr:nth-child(even) td{background:#fafbfe}
+tr:hover td{background:#eef4ff}
+td.good{color:#1c8a4c;font-weight:700}
+td.bad{color:#c0392b;font-weight:700}
+.btn{display:inline-block;padding:10px 20px;margin:3px;border:none;border-radius:10px;color:#fff;font-size:13.5px;font-weight:600;cursor:pointer;text-decoration:none;transition:.2s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 5px 14px rgba(20,40,70,.28)}
+.b-add{background:linear-gradient(135deg,#4a7dff,#2c5fd8)}
+.b-ok{background:linear-gradient(135deg,#3fbf8f,#2a9f6e)}
+.b-del{background:linear-gradient(135deg,#e05858,#c0392b)}
+.b-cancel{background:linear-gradient(135deg,#8a97ad,#6b7789)}
+.b-back{background:#fff;color:#1a4f8a;border:1px solid #c2d2ea}
+form input,form select{padding:10px 12px;margin:5px 0 10px;width:320px;border:1px solid #d4dae8;border-radius:9px;font-size:14px;background:#fbfcfe;transition:.2s}
+form input:focus,form select:focus{outline:none;border-color:var(--accent2);box-shadow:0 0 0 3px rgba(74,125,255,.18);background:#fff}
+form label{display:block;font-size:12.5px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+.code{background:#0d1526;color:#c3e2ff;padding:16px 18px;border-radius:12px;font-family:'Courier New',monospace;font-size:12.5px;line-height:1.55;border:1px solid #1e2b47}
+.note{font-size:12px;color:var(--muted);margin-top:10px}
 </style></head>
 <body>
-<header>АО «Каменскволокно» · Учёт производства и качества продукции</header>
-<nav>
- <a href="/">Главная</a>
- <a href="/products">Продукция</a>
- <a href="/batches">Партии</a>
- <a href="/qc">Контроль КК</a>
- <a href="/raw">Сырьё</a>
- <a href="/sql">SQL-аналитика</a>
- <a href="/reports">Отчёты</a>
- <a href="/photos">Мои фото</a>
-</nav>
-<main>{{ body }}</main>
+<div class="app">
+<aside class="sidebar">
+ <div class="brand"><div class="logo">КВ</div>
+   <div><div class="brand-name">АО «Каменскволокно»</div>
+   <div class="brand-sub">Учёт производства и качества</div></div>
+ </div>
+ <nav>
+   <a href="/"><span class="dot"></span>Главная</a>
+   <a href="/products"><span class="dot"></span>Продукция</a>
+   <a href="/batches"><span class="dot"></span>Партии</a>
+   <a href="/qc"><span class="dot"></span>Контроль качества</a>
+   <a href="/raw"><span class="dot"></span>Сырьё</a>
+   <a href="/sql"><span class="dot"></span>SQL-аналитика</a>
+   <a href="/reports"><span class="dot"></span>Отчёты</a>
+   <a href="/photos"><span class="dot"></span>Мои фото</a>
+ </nav>
+</aside>
+<main>
+ <div class="topbar">
+   <div><div class="crumb">АО «Каменскволокно» · ПСВ / ПВВ</div><h1>{{ title }}</h1></div>
+   <div class="whoami"><div class="avatar">А</div><span>Алдошкин М.Д.</span></div>
+ </div>
+ {{ body }}
+</main>
+</div>
 </body></html>
 """
 
@@ -92,18 +142,19 @@ def index():
     bad = db.execute("SELECT COUNT(*) c FROM qc_checks WHERE result='брак'").fetchone()["c"]
     rows = db.execute("""SELECT p.name, ROUND(SUM(b.quantity),1) v
         FROM batches b JOIN products p ON p.product_id=b.product_id
-        GROUP BY p.product_id ORDER BY v DESC""").fetchall()
+        GROUP BY p.product_id ORDER BY v DESC LIMIT 6""").fetchall()
+    maxv = max(r['v'] for r in rows) if rows else 1
     bars = "".join(
-        f"<div class='card' style='width:150px'><span>{r['name'][:14]}</span><b>{r['v']}</b><span>кг</span></div>"
-        for r in rows)
+        f"<div class='barrow'><span class='n'>{i+1}</span><div class='t'><i style='width:{100*r['v']/maxv:.0f}%'></i></div><span class='v'>{r['v']} кг</span></div>"
+        for i, r in enumerate(rows))
     body = f"""
-    <h2>Главная панель</h2>
-    <div class='card'><span>Партий выпущено</span><b>{batches}</b></div>
-    <div class='card'><span>Объём выпуска</span><b>{out}</b><span>кг</span></div>
-    <div class='card'><span>Проверок КК</span><b>{qc}</b></div>
-    <div class='card'><span>Годно / Брак</span><b>{good} / {bad}</b></div>
-    <h2>Объём выпуска по видам продукции</h2>
-    <div>{bars}</div>
+    <div class="kpi-grid">
+      <div class="kpi k1"><div class="label">Партий выпущено</div><div class="value">{batches}</div><div class="unit">за период</div></div>
+      <div class="kpi k2"><div class="label">Объём выпуска</div><div class="value">{out}</div><div class="unit">кг / боб</div></div>
+      <div class="kpi k3"><div class="label">Проверок КК</div><div class="value">{qc}</div><div class="unit">протоколов</div></div>
+      <div class="kpi k4"><div class="label">Годно / Брак</div><div class="value">{good} / {bad}</div><div class="unit">результат</div></div>
+    </div>
+    <div class="card"><h2>Объём выпуска по видам продукции, кг</h2>{bars}</div>
     """
     return page("Главная", body)
 

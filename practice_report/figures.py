@@ -219,167 +219,6 @@ def button(ax, x, y, label, w=1.7, h=0.5, bg="#2c6fbb"):
     ax.text(x + w / 2, y + h / 2, label, ha="center", va="center", fontsize=9, color="white", fontweight="bold")
 
 
-def mock_dashboard():
-    fig, ax = plt.subplots(figsize=(9.2, 5.6))
-    h = window(ax, "АО «Каменскволокно» · Учёт производства и качества продукции")
-    nav(ax, h - 1.15, ["Главная", "Продукция", "Партии", "Контроль КК", "Сырьё", "SQL"], 9.2)
-    # KPI карточки
-    kpis = [("Партий выпущено", "15"), ("Объём выпуска", "18 063 кг"),
-            ("Проверок КК", "15"), ("Годно / Брак", "10 / 2")]
-    x = 0.4
-    for t, v in kpis:
-        ax.add_patch(FancyBboxPatch((x, h - 2.7), 2.05, 1.2, boxstyle="round,pad=0.0,rounding_size=0.08",
-                                    linewidth=1, edgecolor="#cfd8e3", facecolor="white"))
-        ax.text(x + 1.02, h - 1.65, v, ha="center", va="center", fontsize=15, fontweight="bold", color="#2c6fbb")
-        ax.text(x + 1.02, h - 2.35, t, ha="center", va="center", fontsize=8, color="#555555")
-        x += 2.2
-    # мини-диаграмма
-    ax.add_patch(Rectangle((0.4, h - 5.0), 8.4, 2.1, facecolor="white", edgecolor="#cfd8e3"))
-    ax.text(0.55, h - 3.0, "Объём выпуска по видам продукции, кг", fontsize=8.5, fontweight="bold", color="#333")
-    labels = ["СВМ", "Руслан", "Русар", "Армос", "Ковровая", "Шпагат", "Лента", "Технич.", "Мешки", "Геотекст.", "Фильтр"]
-    vals = [120, 205, 80, 60, 1500, 320, 540, 900, 48, 12, 350]
-    bx = 0.9
-    maxv = max(vals)
-    for lab, v in zip(labels, vals):
-        bh = 1.5 * (v / maxv) + 0.1
-        ax.add_patch(Rectangle((bx, h - 4.85), 0.42, bh, facecolor="#2c6fbb"))
-        ax.text(bx + 0.21, h - 4.95 - 0.05, "•", ha="center", va="top", fontsize=5, color="#2c6fbb")
-        bx += 0.7
-    ax.text(7.2, h - 4.6, "Полный список —\nсм. Отчёт 1", fontsize=7.5, color="#777", ha="left")
-    fig.tight_layout()
-    p = os.path.join(FIG, "ui_dashboard.png")
-    fig.savefig(p, dpi=150, bbox_inches="tight")
-    plt.close(fig)
-    return p
-
-
-def mock_form():
-    fig, ax = plt.subplots(figsize=(9.2, 5.6))
-    h = window(ax, "Карточка производственной партии — форма ввода")
-    nav(ax, h - 1.15, ["Главная", "Продукция", "Партии", "Контроль КК", "Сырьё", "SQL"], 9.2)
-    fields = [("Номер партии", "16 (авто)"), ("Вид продукции", "Нить арамидная СВМ ▾"),
-              ("Линия", "Агрегат ПН-300-В2 ▾"), ("Дата выпуска", "2026-12-10"),
-              ("Объём", "125.0"), ("Ед. изм.", "кг ▾"), ("Смена", "1 ▾"),
-              ("Статус", "принята ▾")]
-    y = h - 1.7
-    for i, (lab, val) in enumerate(fields):
-        col = i % 2
-        row = i // 2
-        fx = 0.5 + col * 4.6
-        fy = y - row * 0.9
-        ax.text(fx, fy + 0.45, lab, fontsize=8.5, color="#333")
-        ax.add_patch(FancyBboxPatch((fx, fy), 4.0, 0.42, boxstyle="round,pad=0.0,rounding_size=0.05",
-                                    linewidth=0.8, edgecolor="#9fb3c8", facecolor="white"))
-        ax.text(fx + 0.12, fy + 0.21, val, fontsize=8.5, color="#1a1a1a", va="center")
-    by = h - 5.0
-    button(ax, 0.5, by, "Добавить")
-    button(ax, 2.35, by, "Изменить", bg="#3a8f4f")
-    button(ax, 4.2, by, "Удалить", bg="#b03a2e")
-    button(ax, 6.05, by, "Отмена", bg="#7f8c8d")
-    button(ax, 7.9, by, "Сохранить", bg="#2c6fbb")
-    fig.tight_layout()
-    p = os.path.join(FIG, "ui_form.png")
-    fig.savefig(p, dpi=150, bbox_inches="tight")
-    plt.close(fig)
-    return p
-
-
-def mock_table():
-    fig, ax = plt.subplots(figsize=(9.2, 5.6))
-    h = window(ax, "Журнал производственных партий")
-    nav(ax, h - 1.15, ["Главная", "Продукция", "Партии", "Контроль КК", "Сырьё", "SQL"], 9.2)
-    cols = ["№", "Продукция", "Линия", "Дата", "Объём", "Ед.", "Смена", "Статус"]
-    rows = [
-        ["1", "Нить арамидная СВМ", "ПН-300-В2", "26.11", "120,0", "кг", "1", "принята"],
-        ["2", "Нить арамидная Руслан", "СВМ-1", "27.11", "95,0", "кг", "2", "принята"],
-        ["6", "Шпагат сеновязальный", "ШЛ-3", "01.12", "320,0", "боб", "2", "брак"],
-        ["12", "Фильтрэлемент", "НМ-2", "08.12", "350,0", "шт", "2", "принята"],
-        ["15", "Нить ковровая ПП", "ПП-200", "10.12", "1600,0", "кг", "1", "принята"],
-    ]
-    x0, y0 = 0.35, h - 1.7
-    cw = [0.5, 2.7, 1.5, 1.0, 1.1, 0.7, 0.9, 1.3]
-    rh = 0.45
-    cx = x0
-    for j, c in enumerate(cols):
-        ax.add_patch(Rectangle((cx, y0 - rh), cw[j], rh, facecolor="#2c6fbb"))
-        ax.text(cx + cw[j] / 2, y0 - rh / 2, c, ha="center", va="center", fontsize=7.5, color="white", fontweight="bold")
-        cx += cw[j]
-    yy = y0 - rh
-    for i, r in enumerate(rows):
-        cx = x0
-        bg = "#eef3f9" if i % 2 == 0 else "white"
-        for j, val in enumerate(r):
-            ax.add_patch(Rectangle((cx, yy - rh), cw[j], rh, facecolor=bg, edgecolor="#d4dbe4"))
-            ax.text(cx + 0.06, yy - rh / 2, val, ha="left", va="center", fontsize=7, color="#222")
-            cx += cw[j]
-        yy -= rh
-    by = 0.5
-    button(ax, 0.35, by, "Добавить", w=1.5, h=0.45)
-    button(ax, 2.0, by, "Изменить", w=1.5, h=0.45, bg="#3a8f4f")
-    button(ax, 3.65, by, "Удалить", w=1.5, h=0.45, bg="#b03a2e")
-    button(ax, 5.3, by, "Открыть карточку", w=2.4, h=0.45)
-    button(ax, 7.9, by, "Печать / PDF", w=1.6, h=0.45, bg="#7f8c8d")
-    fig.tight_layout()
-    p = os.path.join(FIG, "ui_table.png")
-    fig.savefig(p, dpi=150, bbox_inches="tight")
-    plt.close(fig)
-    return p
-
-
-def mock_sql():
-    fig, ax = plt.subplots(figsize=(9.2, 5.6))
-    h = window(ax, "SQL-аналитика — выполнение запросов")
-    nav(ax, h - 1.15, ["Главная", "Продукция", "Партии", "Контроль КК", "Сырьё", "SQL"], 9.2)
-    ax.text(0.4, h - 1.6, "Выберите запрос:", fontsize=9, color="#333")
-    ax.add_patch(FancyBboxPatch((0.4, h - 2.15), 5.5, 0.45, boxstyle="round,pad=0.0,rounding_size=0.05",
-                                linewidth=0.8, edgecolor="#9fb3c8", facecolor="white"))
-    ax.text(0.55, h - 1.92, "Q2 · Выпуск по видам продукции (GROUP BY) ▾", fontsize=8.5, color="#1a1a1a", va="center")
-    button(ax, 6.1, h - 2.15, "Выполнить запрос", w=2.4, h=0.45)
-    # код
-    ax.add_patch(Rectangle((0.4, h - 4.4), 8.4, 1.9, facecolor="#1e1e2e", edgecolor="#444"))
-    code = [
-        "SELECT p.name AS Продукция,",
-        "       COUNT(b.batch_id) AS Партий,",
-        "       ROUND(SUM(b.quantity),1) AS Объём",
-        "FROM batches AS b",
-        "JOIN products AS p ON p.product_id=b.product_id",
-        "GROUP BY p.product_id ORDER BY Объём DESC;",
-    ]
-    yy = h - 2.6
-    for line in code:
-        ax.text(0.55, yy, line, fontsize=8, color="#cde3ff", family="DejaVu Sans Mono", va="center")
-        yy -= 0.27
-    # результат
-    ax.text(0.4, h - 4.6, "Результат (фрагмент):", fontsize=8.5, fontweight="bold", color="#333")
-    res = [["Продукция", "Партий", "Объём"],
-           ["Нить ковровая ПП", "1", "1500,0"],
-           ["Нить техническая ПП", "1", "900,0"],
-           ["Нить арамидная СВМ", "2", "250,0"]]
-    x0, y0 = 0.4, h - 4.95
-    cw = [3.4, 1.3, 1.6]
-    rh = 0.32
-    cx = x0
-    for j, c in enumerate(res[0]):
-        ax.add_patch(Rectangle((cx, y0 - rh), cw[j], rh, facecolor="#2c6fbb"))
-        ax.text(cx + 0.05, y0 - rh / 2, c, fontsize=7.5, color="white", fontweight="bold", va="center")
-        cx += cw[j]
-    yy = y0 - rh
-    for i, r in enumerate(res[1:]):
-        cx = x0
-        bg = "#eef3f9" if i % 2 == 0 else "white"
-        for j, val in enumerate(r):
-            ax.add_patch(Rectangle((cx, yy - rh), cw[j], rh, facecolor=bg, edgecolor="#d4dbe4"))
-            ax.text(cx + 0.05, yy - rh / 2, val, fontsize=7, color="#222", va="center")
-            cx += cw[j]
-        yy -= rh
-    fig.tight_layout()
-    p = os.path.join(FIG, "ui_sql.png")
-    fig.savefig(p, dpi=150, bbox_inches="tight")
-    plt.close(fig)
-    return p
-
-
-# ---------------- Фотоматериалы (Приложение Б) ----------------
 def photo_workplace():
     fig, ax = plt.subplots(figsize=(9.2, 5.6))
     ax.set_xlim(0, 9.2)
@@ -445,12 +284,13 @@ def photo_process():
 
 
 if __name__ == "__main__":
+    from shots import dashboard, table, sql, form
     print("ER:", build_er())
     print("Схема:", build_schema())
-    print("Dashboard:", mock_dashboard())
-    print("Form:", mock_form())
-    print("Table:", mock_table())
-    print("SQL:", mock_sql())
+    print("Dashboard:", dashboard())
+    print("Table:", table())
+    print("SQL:", sql())
+    print("Form:", form())
     print("Photo1:", photo_workplace())
     print("Photo2:", photo_process())
     print("Готово.")
